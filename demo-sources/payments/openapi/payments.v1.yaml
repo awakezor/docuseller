@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: Payments API
+  version: 1.4.0
+  description: |
+    REST API сервиса Payments: создание платежей, получение статусов и возвраты.
+
+    ### Идемпотентность
+    Каждый `POST /payments` и `POST /payments/{paymentId}/refunds` требует
+    заголовок `Idempotency-Key`. Повторный запрос с тем же ключом возвращает
+    исходный результат.
+  contact:
+    name: team-payments
+    url: https://github.com/example-org/payments
+servers:
+  - url: https://api.example.com/payments/v1
+    description: Production
+  - url: https://api.staging.example.com/payments/v1
+    description: Staging
+tags:
+  - name: Payments
+    description: Платёжные намерения
+  - name: Refunds
+    description: Возвраты
+security:
+  - bearerAuth: []
+paths:
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Создать платёж
+      description: Создаёт PaymentIntent и инициирует платёж у провайдера.
+      operationId: createPayment
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Платёж создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '402':
+          description: Платёж отклонён антифродом
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ключ идемпотентности уже использован с другими параметрами
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      tags: [Payments]
+      summary: Список платежей
+      operationId: listPayments
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentStatus'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Страница платежей
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payment'
+                  nextCursor:
+                    type: string
+                    nullable: true
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      summary: Получить платёж
+      operationId: getPayment
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      responses:
+        '200':
+          description: Платёж
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '404':
+          description: Платёж не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /payments/{paymentId}/refunds:
+    post:
+      tags: [Refunds]
+      summary: Создать возврат
+      operationId: createRefund
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount:
+                  $ref: '#/components/schemas/Money'
+                reason:
+                  type: string
+                  maxLength: 256
+      responses:
+        '201':
+          description: Возврат создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '422':
+          description: Сумма возврата превышает исходный платёж
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  parameters:
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        maxLength: 128
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 1490.0
+        currency:
+          type: string
+          enum: [RUB, USD, EUR]
+    PaymentStatus:
+      type: string
+      enum: [created, processing, succeeded, failed, refunded]
+    CreatePaymentRequest:
+      type: object
+      required: [amount, currency, paymentMethod]
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 1490.0
+        currency:
+          type: string
+          enum: [RUB, USD, EUR]
+        description:
+          type: string
+          maxLength: 512
+        paymentMethod:
+          type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: [card, sbp]
+            token:
+              type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        amount:
+          $ref: '#/components/schemas/Money'
+        description:
+          type: string
+          nullable: true
+        provider:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        amount:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum: [pending, succeeded, failed]
+        createdAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: payment_declined
+        message:
+          type: string
+        traceId:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

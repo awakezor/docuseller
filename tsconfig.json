@@ -1,0 +1,13 @@
+{
+  "extends": "@docusaurus/tsconfig",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@site/*": ["./*"]
+    },
+    "resolveJsonModule": true,
+    "strict": true,
+    "types": ["node"]
+  },
+  "exclude": [".docusaurus", "build", "node_modules"]
+}

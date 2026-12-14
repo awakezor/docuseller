@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Docuseller">
+  <rect width="64" height="64" rx="14" fill="#A6ED00"/>
+  <path d="M17 15h21c5.5 0 9 3.6 9 9v25H26c-5.5 0-9-3.6-9-9V15Z" fill="#0A0A0A"/>
+  <path d="M26 26h13M26 33h13M26 40h8" stroke="#A6ED00" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# сборка
+build/
+.docusaurus/
+.cache-loader/
+
+# сгенерированный контент (создаётся `npm run sync`)
+docs/services/
+openapi/*/
+
+# секреты и локальные настройки
+.env
+.env.local
+
+# служебное
+.DS_Store
+*.log

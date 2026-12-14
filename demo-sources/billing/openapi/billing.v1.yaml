@@ -1,0 +1,198 @@
+openapi: 3.0.3
+info:
+  title: Billing API
+  version: 1.2.0
+  description: |
+    API сервиса Billing: тарифы, начисления и инвойсы.
+  contact:
+    name: team-billing
+servers:
+  - url: https://api.example.com/billing/v1
+    description: Production
+tags:
+  - name: Tariffs
+  - name: Charges
+  - name: Invoices
+security:
+  - bearerAuth: []
+paths:
+  /tariffs:
+    get:
+      tags: [Tariffs]
+      summary: Список тарифов
+      operationId: listTariffs
+      responses:
+        '200':
+          description: Активные тарифы
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tariff'
+  /charges:
+    get:
+      tags: [Charges]
+      summary: Начисления за период
+      operationId: listCharges
+      parameters:
+        - name: accountId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Начисления
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Charge'
+  /invoices:
+    post:
+      tags: [Invoices]
+      summary: Сформировать инвойс
+      operationId: createInvoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountId, periodStart, periodEnd]
+              properties:
+                accountId:
+                  type: string
+                  format: uuid
+                periodStart:
+                  type: string
+                  format: date
+                periodEnd:
+                  type: string
+                  format: date
+      responses:
+        '201':
+          description: Инвойс создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '409':
+          description: Инвойс за период уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /invoices/{invoiceId}:
+    get:
+      tags: [Invoices]
+      summary: Получить инвойс
+      operationId: getInvoice
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Инвойс
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          description: Не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Tariff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          example: storage.gb
+        pricePerUnit:
+          type: number
+          format: double
+        unit:
+          type: string
+        validFrom:
+          type: string
+          format: date-time
+    Charge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        tariffCode:
+          type: string
+        quantity:
+          type: number
+          format: double
+        amount:
+          type: number
+          format: double
+        occurredAt:
+          type: string
+          format: date-time
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        total:
+          type: number
+          format: double
+        status:
+          type: string
+          enum: [draft, issued, paid, void]
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

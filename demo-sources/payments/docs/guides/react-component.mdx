@@ -1,0 +1,46 @@
+---
+title: React-компонент в документации
+description: React + TypeScript компонент с состоянием внутри MDX
+---
+
+import ReactDemo from '@site/src/components/ReactDemo';
+
+# React-компонент в документации
+
+React — «родной» рантайм Docusaurus, поэтому компоненты с состоянием работают
+без дополнительных адаптеров и гидратируются вместе со страницей.
+
+## Живой пример
+
+<ReactDemo title="React + TypeScript" initial={3} />
+
+## Как подключить
+
+1. Создайте компонент в `src/components/ReactDemo.tsx`:
+
+   ```tsx
+   import React, {useState} from 'react';
+
+   export default function ReactDemo({initial = 0}: {initial?: number}) {
+     const [value, setValue] = useState(initial);
+     return <button onClick={() => setValue(value + 1)}>{value}</button>;
+   }
+   ```
+
+2. Импортируйте его в `.mdx`-документе:
+
+   ````mdx
+   import ReactDemo from '@site/src/components/ReactDemo';
+
+   <ReactDemo initial={3} />
+   ````
+
+3. Если компонент нужен на всех страницах, зарегистрируйте его в
+   `src/theme/MDXComponents.tsx` — тогда импорт не понадобится.
+
+## Требования
+
+- Компонент должен корректно рендериться на сервере (без обращений к `window`
+  на этапе рендера).
+- Для браузерных API используйте `useEffect` или `@docusaurus/BrowserOnly`.
+- Стили — в `src/css/custom.css` или CSS-модулях рядом с компонентом.

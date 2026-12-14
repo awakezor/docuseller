@@ -1,0 +1,58 @@
+{
+  "name": "platform-docs-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Портал технической документации сервисов на Docusaurus: агрегация контента из git, конфигурируемая иерархия, поиск",
+  "scripts": {
+    "sync": "tsx scripts/sync-content.ts",
+    "predev": "npm run sync",
+    "dev": "docusaurus start",
+    "prebuild": "npm run sync && npm run validate",
+    "build": "docusaurus build",
+    "serve": "docusaurus serve",
+    "validate": "tsx scripts/validate.ts",
+    "clear": "docusaurus clear",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dbml/core": "^12.1.0",
+    "@docusaurus/core": "^3.10.2",
+    "@docusaurus/preset-classic": "^3.10.2",
+    "@easyops-cn/docusaurus-search-local": "^0.55.3",
+    "@mdx-js/react": "^3.1.1",
+    "clsx": "^2.1.1",
+    "plantuml-encoder": "^1.4.0",
+    "prism-react-renderer": "^2.4.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "redocusaurus": "^2.5.2",
+    "unist-util-visit": "^5.0.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "^3.10.2",
+    "@docusaurus/tsconfig": "^3.10.2",
+    "@docusaurus/types": "^3.10.2",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.0.0",
+    "@vue/compiler-sfc": "^3.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vue-loader": "^17.4.2"
+  },
+  "engines": {
+    "node": ">=20.0"
+  },
+  "browserslist": {
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 3 chrome version",
+      "last 3 firefox version",
+      "last 5 safari version"
+    ]
+  }
+}

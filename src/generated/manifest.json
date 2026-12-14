@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-14T10:29:59.240Z",
+  "sources": [
+    {
+      "id": "payments",
+      "name": "Payments",
+      "repo": "local:demo-sources/payments",
+      "ref": "default",
+      "commit": "local",
+      "commitDate": null,
+      "docsPath": "docs",
+      "openapiPath": "openapi",
+      "docsFiles": 6,
+      "specFiles": 1
+    },
+    {
+      "id": "billing",
+      "name": "Billing",
+      "repo": "local:demo-sources/billing",
+      "ref": "default",
+      "commit": "local",
+      "commitDate": null,
+      "docsPath": "docs",
+      "openapiPath": "openapi",
+      "docsFiles": 2,
+      "specFiles": 1
+    }
+  ]
+}
